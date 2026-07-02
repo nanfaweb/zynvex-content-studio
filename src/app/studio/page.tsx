@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/(auth)/actions";
+import { Writer } from "@/components/writer";
 import { getUser } from "@/lib/supabase/server";
 
 async function Account() {
@@ -18,12 +19,15 @@ async function Account() {
 
 export default function StudioPage() {
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
-      <h1 className="font-display text-3xl font-semibold">Studio</h1>
-      <div className="mt-6">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-display text-3xl font-semibold">Write</h1>
         <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
           <Account />
         </Suspense>
+      </div>
+      <div className="mt-8">
+        <Writer />
       </div>
     </main>
   );
