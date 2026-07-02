@@ -2,12 +2,19 @@ import { createUIMessageStreamResponse, streamText, toUIMessageStream } from "ai
 import { z } from "zod";
 import { geminiModel } from "@/lib/ai";
 import { getUser } from "@/lib/supabase/server";
+import { buildPrompt, FORMATS, LENGTHS, TONES } from "@/lib/templates";
 
 // Streaming responses can take a while on long drafts.
 export const maxDuration = 60;
 
+const keys = <T extends object>(obj: T) => Object.keys(obj) as [keyof T & string, ...(keyof T & string)[]];
+
 const requestSchema = z.object({
-  prompt: z.string().trim().min(3, "Describe what you want to write").max(4000),
+  // useCompletion sends the brief as `prompt`.
+  prompt: z.string().trim().min(3, "Describe what you want to write").max(4000, "Keep the brief under 4000 characters"),
+  format: z.enum(keys(FORMATS)).default("blog-post"),
+  tone: z.enum(keys(TONES)).default("professional"),
+  length: z.enum(keys(LENGTHS)).default("medium"),
 });
 
 export async function POST(request: Request) {
@@ -19,10 +26,13 @@ export async function POST(request: Request) {
     return Response.json({ error: parsed.error.issues[0].message }, { status: 422 });
   }
 
+  const { prompt: brief, format, tone, length } = parsed.data;
+  const { instructions, prompt } = buildPrompt({ format, tone, length, brief });
+
   const result = streamText({
     model: geminiModel(),
-    instructions: "You are a skilled content writer. Write clear, specific, well-structured Markdown. No preamble.",
-    prompt: parsed.data.prompt,
+    instructions,
+    prompt,
     onError({ error }) {
       console.error("[generate] stream error", error);
     },
