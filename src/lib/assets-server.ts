@@ -1,5 +1,5 @@
 import "server-only";
-import { ASSET_BUCKET, ASSET_TYPES, displayName } from "@/lib/assets";
+import { ASSET_BUCKET, ASSET_TYPES, displayName, type TextAsset } from "@/lib/assets";
 import { createClient } from "@/lib/supabase/server";
 
 export type Asset = {
@@ -43,9 +43,24 @@ export async function listAssets(userId: string): Promise<Asset[]> {
   });
 }
 
+/** The user's .txt and .md files, for picking reference material in the writer. */
+export async function listTextAssets(userId: string): Promise<TextAsset[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.storage
+    .from(ASSET_BUCKET)
+    .list(userId, { limit: 100, sortBy: { column: "created_at", order: "desc" } });
+  if (error) return [];
+  return (data ?? [])
+    .filter((f) => f.id !== null && ASSET_TYPES[(f.metadata?.mimetype as string | undefined) ?? ""]?.kind === "text")
+    .map((f) => {
+      const path = `${userId}/${f.name}`;
+      return { path, name: displayName(path) };
+    });
+}
+
 /** Text content of a user's .txt/.md file, trimmed to a size that fits in a prompt. */
 export async function readTextAsset(userId: string, path: string, maxChars = 12_000): Promise<string> {
-  if (!path.startsWith(`${userId}/`)) throw new Error("That file isn't yours");
+  if (!path.startsWith(`${userId}/`) || path.includes("..")) throw new Error("That file isn't yours");
   const supabase = await createClient();
   const { data, error } = await supabase.storage.from(ASSET_BUCKET).download(path);
   if (error || !data) throw new Error("Couldn't read that file");

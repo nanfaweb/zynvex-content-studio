@@ -6,14 +6,16 @@ import { useState, useTransition } from "react";
 import { saveGeneration } from "@/app/studio/actions";
 import { CopyButton } from "@/components/copy-button";
 import { Markdown } from "@/components/markdown";
+import type { TextAsset } from "@/lib/assets";
 import { FORMATS, LENGTHS, TONES, type FormatId, type LengthId, type ToneId } from "@/lib/templates";
 
-export function Writer() {
+export function Writer({ textFiles }: { textFiles: TextAsset[] }) {
   const [format, setFormat] = useState<FormatId>("blog-post");
   const [tone, setTone] = useState<ToneId>("professional");
   const [length, setLength] = useState<LengthId>("medium");
+  const [contextPath, setContextPath] = useState("");
   // The options and brief that produced the current draft, so edits to the form don't relabel it.
-  const [source, setSource] = useState<{ format: FormatId; tone: ToneId; brief: string } | null>(null);
+  const [source, setSource] = useState<{ format: FormatId; tone: ToneId; brief: string; contextFile: string | null } | null>(null);
   const [saved, setSaved] = useState<{ id: string } | { error: string } | null>(null);
   const [saving, startSaving] = useTransition();
 
@@ -24,9 +26,10 @@ export function Writer() {
 
   const run = () => {
     if (input.trim().length < 3 || isLoading) return;
-    setSource({ format, tone, brief: input });
+    const file = textFiles.find((f) => f.path === contextPath) ?? null;
+    setSource({ format, tone, brief: input, contextFile: file?.name ?? null });
     setSaved(null);
-    void complete(input, { body: { format, tone, length } });
+    void complete(input, { body: { format, tone, length, contextPath: file?.path ?? null } });
   };
 
   const save = () => {
@@ -104,6 +107,29 @@ export function Writer() {
           />
         </label>
 
+        <label className="block text-sm font-semibold">
+          Reference file <span className="font-normal text-muted">(optional)</span>
+          <select
+            value={contextPath}
+            onChange={(e) => setContextPath(e.target.value)}
+            disabled={textFiles.length === 0}
+            className="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-normal disabled:opacity-60"
+          >
+            <option value="">{textFiles.length === 0 ? "No .txt or .md files yet" : "None: write from the brief alone"}</option>
+            {textFiles.map((file) => (
+              <option key={file.path} value={file.path}>
+                {file.name}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs font-normal text-muted">
+            Facts are taken from this file.{" "}
+            <Link href="/studio/assets" className="text-accent underline-offset-2 hover:underline">
+              Upload notes
+            </Link>
+          </span>
+        </label>
+
         <div className="flex items-center gap-2">
           {isLoading ? (
             <button type="button" onClick={stop} className="flex-1 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
@@ -126,6 +152,7 @@ export function Writer() {
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
           <p className="text-sm font-semibold">
             Draft
+            {source?.contextFile && <span className="ml-2 text-xs font-normal text-muted">from {source.contextFile}</span>}
             {isLoading && <span className="ml-2 inline-block size-2 animate-pulse rounded-full bg-accent align-middle" aria-hidden />}
           </p>
           {completion && !isLoading && (

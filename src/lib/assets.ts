@@ -11,6 +11,9 @@ export const ASSET_TYPES: Record<string, { label: string; kind: "image" | "pdf" 
   "text/markdown": { label: "Markdown", kind: "text" },
 };
 
+/** A .txt or .md file the writer can use as reference material. */
+export type TextAsset = { path: string; name: string };
+
 export const ACCEPT = [...Object.keys(ASSET_TYPES), ".md", ".txt"].join(",");
 
 /** Browsers often report .md files as "" or "text/x-markdown"; normalise by extension. */
