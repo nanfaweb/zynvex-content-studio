@@ -1,69 +1,113 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Logo } from "@/components/logo";
+import { FORMATS, type FormatId } from "@/lib/templates";
+
+const FEATURES = [
+  {
+    title: "Six formats, one brief",
+    body: "Blog posts, product copy, social threads, newsletters, SEO meta and rewrites, each with its own prompt template, tone and length.",
+  },
+  {
+    title: "Grounded in your files",
+    body: "Upload notes or a product sheet and pick it as reference material. Quill writes from your facts instead of inventing them.",
+  },
+  {
+    title: "Private by default",
+    body: "Supabase Auth with row level security on every draft and a private storage bucket. Nobody else can read your work.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="relative flex flex-1 flex-col overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute -top-48 right-[-10rem] size-[40rem] rounded-full bg-accent/15 blur-3xl" />
+
+      <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
+        <Logo />
+        <nav className="flex items-center gap-2 text-sm font-medium">
+          <Link href="/login" className="rounded-lg px-3 py-2 text-ink-soft hover:bg-surface-2 hover:text-ink">
+            Log in
+          </Link>
+          <Link href="/signup" className="rounded-lg bg-ink px-3.5 py-2 text-canvas hover:opacity-90">
+            Get started
+          </Link>
+        </nav>
+      </header>
+
+      <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
+        <section className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
+              <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+              Streaming drafts with Google Gemini
+            </p>
+            <h1 className="mt-5 font-display text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">
+              Write the first draft <span className="text-accent">in seconds,</span> not hours.
+            </h1>
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
+              Quill is an AI content studio. Describe what you need, ground it in your own notes, and keep every draft in a private library.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/signup" className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink shadow-sm hover:opacity-90">
+                Start writing free
+              </Link>
+              <Link href="/studio" className="rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold hover:bg-surface-2">
+                Open the studio
+              </Link>
+            </div>
+          </div>
+
+          <figure aria-label="Example of a draft streaming in" className="rounded-2xl border border-line bg-surface shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)]">
+            <div className="flex items-center justify-between border-b border-line px-5 py-3">
+              <span className="text-sm font-semibold">
+                Draft <span className="ml-2 inline-block size-2 animate-pulse rounded-full bg-accent align-middle" aria-hidden />
+              </span>
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">Blog post · Bold</span>
+            </div>
+            <div className="space-y-3 px-6 py-6 text-[15px] leading-relaxed text-ink-soft">
+              <p className="font-display text-2xl font-semibold text-ink">Ship weekly, win early</p>
+              <p>
+                Small teams don&apos;t lose to big ones on talent. They lose on <em>tempo</em>.
+              </p>
+              <p className="font-display text-lg font-semibold text-ink">Why a weekly cadence works</p>
+              <p>
+                A fixed rhythm turns shipping into a habit, not an event…
+                <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-accent" aria-hidden />
+              </p>
+            </div>
+          </figure>
+        </section>
+
+        <section aria-labelledby="formats-heading" className="border-t border-line py-12">
+          <h2 id="formats-heading" className="text-sm font-semibold text-muted">
+            Templates included
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {(Object.keys(FORMATS) as FormatId[]).map((id) => (
+              <li key={id} className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm">
+                {FORMATS[id].label}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-label="Features" className="grid gap-4 pb-20 md:grid-cols-3">
+          {FEATURES.map((feature, i) => (
+            <div key={feature.title} className="rounded-2xl border border-line bg-surface p-6">
+              <span className="font-mono text-xs text-accent">0{i + 1}</span>
+              <h3 className="mt-3 font-display text-xl font-semibold">{feature.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{feature.body}</p>
+            </div>
+          ))}
+        </section>
       </main>
+
+      <footer className="relative border-t border-line">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-xs text-muted sm:px-6">
+          <p>Quill · Zynvex Full Stack internship, Week 4</p>
+          <p>Next.js · Supabase · Vercel AI SDK · Gemini</p>
+        </div>
+      </footer>
     </div>
   );
 }
