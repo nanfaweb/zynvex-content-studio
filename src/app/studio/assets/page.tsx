@@ -27,7 +27,7 @@ async function Assets() {
 
 export default function AssetsPage() {
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="font-display text-3xl font-semibold">Assets</h1>
       <div className="mt-6">
         <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>

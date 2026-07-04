@@ -1,7 +1,10 @@
 "use client";
 
 import { useCompletion } from "@ai-sdk/react";
-import { useState } from "react";
+import Link from "next/link";
+import { useState, useTransition } from "react";
+import { saveGeneration } from "@/app/studio/actions";
+import { CopyButton } from "@/components/copy-button";
 import { Markdown } from "@/components/markdown";
 import { FORMATS, LENGTHS, TONES, type FormatId, type LengthId, type ToneId } from "@/lib/templates";
 
@@ -9,7 +12,10 @@ export function Writer() {
   const [format, setFormat] = useState<FormatId>("blog-post");
   const [tone, setTone] = useState<ToneId>("professional");
   const [length, setLength] = useState<LengthId>("medium");
-  const [copied, setCopied] = useState(false);
+  // The options and brief that produced the current draft, so edits to the form don't relabel it.
+  const [source, setSource] = useState<{ format: FormatId; tone: ToneId; brief: string } | null>(null);
+  const [saved, setSaved] = useState<{ id: string } | { error: string } | null>(null);
+  const [saving, startSaving] = useTransition();
 
   const { completion, input, setInput, complete, stop, isLoading, error } = useCompletion({
     api: "/api/generate",
@@ -18,14 +24,18 @@ export function Writer() {
 
   const run = () => {
     if (input.trim().length < 3 || isLoading) return;
+    setSource({ format, tone, brief: input });
+    setSaved(null);
     void complete(input, { body: { format, tone, length } });
   };
 
-  async function copy() {
-    await navigator.clipboard.writeText(completion);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-  }
+  const save = () => {
+    if (!source || !completion) return;
+    startSaving(async () => {
+      const result = await saveGeneration({ ...source, content: completion });
+      setSaved(result.ok ? { id: result.id } : { error: result.error });
+    });
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
@@ -119,12 +129,31 @@ export function Writer() {
             {isLoading && <span className="ml-2 inline-block size-2 animate-pulse rounded-full bg-accent align-middle" aria-hidden />}
           </p>
           {completion && !isLoading && (
-            <button type="button" onClick={copy} className="rounded-lg px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface-2 hover:text-ink">
-              {copied ? "Copied" : "Copy Markdown"}
-            </button>
+            <div className="flex items-center gap-1">
+              <CopyButton text={completion} />
+              {saved && "id" in saved ? (
+                <Link href={`/studio/history/${saved.id}`} className="rounded-lg px-2.5 py-1 text-xs font-semibold text-success hover:bg-surface-2">
+                  Saved · View
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={save}
+                  disabled={saving}
+                  className="rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent hover:opacity-80 disabled:opacity-50"
+                >
+                  {saving ? "Saving…" : "Save draft"}
+                </button>
+              )}
+            </div>
           )}
         </div>
         <div className="px-5 py-5 sm:px-7">
+          {saved && "error" in saved && (
+            <p role="alert" className="mb-4 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+              {saved.error}
+            </p>
+          )}
           {error ? (
             <div role="alert" className="rounded-xl bg-danger/10 p-4 text-sm text-danger">
               <p className="font-semibold">Generation failed</p>

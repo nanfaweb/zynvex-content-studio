@@ -60,6 +60,11 @@ export type FormatId = keyof typeof FORMATS;
 export type ToneId = keyof typeof TONES;
 export type LengthId = keyof typeof LENGTHS;
 
+const ids = <T extends object>(obj: T) => Object.keys(obj) as [keyof T & string, ...(keyof T & string)[]];
+export const FORMAT_IDS = ids(FORMATS);
+export const TONE_IDS = ids(TONES);
+export const LENGTH_IDS = ids(LENGTHS);
+
 export type GenerationRequest = {
   format: FormatId;
   tone: ToneId;

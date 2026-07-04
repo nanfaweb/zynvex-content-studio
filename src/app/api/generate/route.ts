@@ -2,19 +2,17 @@ import { createUIMessageStreamResponse, streamText, toUIMessageStream } from "ai
 import { z } from "zod";
 import { geminiModel } from "@/lib/ai";
 import { getUser } from "@/lib/supabase/server";
-import { buildPrompt, FORMATS, LENGTHS, TONES } from "@/lib/templates";
+import { buildPrompt, FORMAT_IDS, LENGTH_IDS, TONE_IDS } from "@/lib/templates";
 
 // Streaming responses can take a while on long drafts.
 export const maxDuration = 60;
 
-const keys = <T extends object>(obj: T) => Object.keys(obj) as [keyof T & string, ...(keyof T & string)[]];
-
 const requestSchema = z.object({
   // useCompletion sends the brief as `prompt`.
   prompt: z.string().trim().min(3, "Describe what you want to write").max(4000, "Keep the brief under 4000 characters"),
-  format: z.enum(keys(FORMATS)).default("blog-post"),
-  tone: z.enum(keys(TONES)).default("professional"),
-  length: z.enum(keys(LENGTHS)).default("medium"),
+  format: z.enum(FORMAT_IDS).default("blog-post"),
+  tone: z.enum(TONE_IDS).default("professional"),
+  length: z.enum(LENGTH_IDS).default("medium"),
 });
 
 export async function POST(request: Request) {
