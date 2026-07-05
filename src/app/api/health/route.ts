@@ -34,8 +34,8 @@ export async function GET(request: Request) {
 
   const [auth, database, storage, ai] = await Promise.all([
     configured ? timed(() => ping(`${url}/auth/v1/health`, key)) : Promise.resolve({ ok: false, ms: 0, detail: "not configured" }),
-    // PostgREST answers with the schema when Postgres is reachable.
-    configured ? timed(() => ping(`${url}/rest/v1/`, key)) : Promise.resolve({ ok: false, ms: 0, detail: "not configured" }),
+    // A real query: publishable keys can't read the schema root, and RLS returns [] to anonymous callers.
+    configured ? timed(() => ping(`${url}/rest/v1/generations?select=id&limit=1`, key)) : Promise.resolve({ ok: false, ms: 0, detail: "not configured" }),
     configured ? timed(() => ping(`${url}/storage/v1/version`, key)) : Promise.resolve({ ok: false, ms: 0, detail: "not configured" }),
     deep
       ? timed(async () => {
